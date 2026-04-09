@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مُرتِّب | شارح الخوارزميات</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a28;
+    --accent: #00e5ff;
+    --accent2: #ff4081;
+    --accent3: #69ff47;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    min-height: 100vh;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 40% at 20% 20%, rgba(0,229,255,0.04) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 50% at 80% 80%, rgba(105,255,71,0.03) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; position: relative; }
+  header {
+    padding: 1.5rem 0 1rem;
+    border-bottom: 1px solid rgba(0,229,255,0.1);
+    margin-bottom: 1.5rem;
+  }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+  .logo { font-size: 1.8rem; font-weight: 900; }
+  .logo span { color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+  .tagline { font-size: 0.82rem; color: var(--muted); margin-top: 0.15rem; }
+  .algo-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .algo-tab {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--muted);
+    padding: 0.45rem 0.9rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.88rem;
+    transition: all 0.2s;
+  }
+  .algo-tab:hover { border-color: var(--accent); color: var(--text); }
+  .algo-tab.active { background: rgba(0,229,255,0.1); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .info-card {
+    background: var(--surface);
+    border: 1px solid rgba(0,229,255,0.12);
+    border-radius: 10px;
+    padding: 1rem 1.3rem;
+    margin-bottom: 1.2rem;
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .algo-name { font-size: 1.3rem; font-weight: 900; color: var(--accent); }
+  .algo-desc { font-size: 0.88rem; color: var(--muted); flex: 1; line-height: 1.6; margin-top: 0.3rem; }
+  .badges { display: flex; gap: 0.6rem; }
+  .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 4px;
+    display: flex; flex-direction: column; align-items: center; gap: 0.1rem;
+  }
+  .badge-label { color: var(--muted); font-size: 0.62rem; }
+  .badge-t { background: rgba(255,64,129,0.12); border: 1px solid rgba(255,64,129,0.3); color: var(--accent2); }
+  .badge-s { background: rgba(105,255,71,0.08); border: 1px solid rgba(105,255,71,0.2); color: var(--accent3); }
+  .controls {
+    display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;
+    background: var(--surface); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px; padding: 0.9rem 1.2rem; margin-bottom: 1.2rem;
+  }
+  .ctrl { display: flex; flex-direction: column; gap: 0.3rem; }
+  .ctrl-label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  input[type="range"] {
+    -webkit-appearance: none; width: 110px; height: 4px;
+    background: var(--surface2); border-radius: 2px; outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 13px; height: 13px;
+    background: var(--accent); border-radius: 50%; cursor: pointer;
+  }
+  .btn-group { display: flex; gap: 0.5rem; margin-right: auto; }
+  .btn {
+    font-family: 'Tajawal', sans-serif; font-size: 0.9rem; font-weight: 700;
+    padding: 0.5rem 1.2rem; border-radius: 7px; border: none; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-p { background: var(--accent); color: #000; }
+  .btn-p:hover { background: #33eaff; transform: translateY(-1px); }
+  .btn-p:disabled { background: #2a2a42; color: var(--muted); cursor: not-allowed; transform: none; }
+  .btn-s { background: var(--surface2); color: var(--text); border: 1px solid rgba(255,255,255,0.1); }
+  .btn-s:hover { border-color: var(--accent); color: var(--accent); }
+  .vis-wrap {
+    background: var(--surface); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px; padding: 1.3rem; margin-bottom: 1.2rem;
+  }
+  #canvas {
+    width: 100%; height: 280px;
+    display: flex; align-items: flex-end; gap: 2px;
+  }
+  .bar {
+    flex: 1; border-radius: 3px 3px 0 0;
+    transition: height 0.05s ease, background 0.08s ease;
+    background: #2a2a42;
+  }
+  .bar.comparing { background: #ff4081; }
+  .bar.swapping { background: #00e5ff; box-shadow: 0 0 6px rgba(0,229,255,0.4); }
+  .bar.sorted { background: #69ff47; }
+  .bar.pivot { background: #ffd740; }
+  .stats { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 1rem; }
+  .stat { display: flex; flex-direction: column; gap: 0.15rem; }
+  .stat-label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .stat-val { font-family: 'JetBrains Mono', monospace; font-size: 1.2rem; font-weight: 700; color: var(--accent); }
+  .legend {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    margin-top: 0.9rem; padding-top: 0.9rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .leg-item { display: flex; align-items: center; gap: 0.35rem; font-size: 0.76rem; color: var(--muted); }
+  .leg-dot { width: 10px; height: 10px; border-radius: 2px; }
+  .status { text-align: center; font-size: 0.88rem; color: var(--muted); padding: 0.4rem; min-height: 1.8rem; }
+  .status.active { color: var(--accent); }
+  .status.done { color: var(--accent3); font-weight: 700; }
+  .pseudo-wrap {
+    background: var(--surface); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px; padding: 1.1rem 1.4rem; margin-bottom: 2rem;
+  }
+  .pseudo-title { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.7rem; }
+  pre.pseudo {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
+    color: var(--text); line-height: 1.9; direction: ltr; text-align: left;
+  }
+  .kw { color: #ff4081; }
+  .fn { color: #00e5ff; }
+  .cm { color: #6b6b8a; }
+  .num { color: #69ff47; }
+  @media(max-width:600px) {
+    .header-inner { flex-direction: column; align-items: flex-start; }
+    .btn-group { width: 100%; }
+    .btn { flex: 1; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <div class="header-inner">
+      <div>
+        <div class="logo"><span>{ }</span> مُرتِّب</div>
+        <div class="tagline">شارح خوارزميات الترتيب بصرياً</div>
+      </div>
+      <div class="algo-tabs" id="tabs">
+        <button class="algo-tab active" data-algo="bubble">فقاعي</button>
+        <button class="algo-tab" data-algo="selection">اختياري</button>
+        <button class="algo-tab" data-algo="insertion">إدراجي</button>
+        <button class="algo-tab" data-algo="merge">دمج</button>
+        <button class="algo-tab" data-algo="quick">سريع</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="info-card">
+    <div style="flex:1">
+      <div class="algo-name" id="aName">Bubble Sort</div>
+      <div class="algo-desc" id="aDesc">يقارن كل عنصرين متجاورين ويبدلهم لو كانوا في الترتيب الغلط، يكرر ده لحد ما القائمة تتترتب.</div>
+    </div>
+    <div class="badges">
+      <div class="badge badge-t"><span class="badge-label">الوقت</span><span id="bTime">O(n²)</span></div>
+      <div class="badge badge-s"><span class="badge-label">المساحة</span><span id="bSpace">O(1)</span></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="ctrl">
+      <span class="ctrl-label">عدد العناصر</span>
+      <input type="range" id="sizeS" min="10" max="80" value="40">
+    </div>
+    <div class="ctrl">
+      <span class="ctrl-label">السرعة</span>
+      <input type="range" id="speedS" min="1" max="10" value="5">
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-p" id="sortBtn">▶ ابدأ</button>
+      <button class="btn btn-s" id="resetBtn">↺ إعادة</button>
+    </div>
+  </div>
+
+  <div class="vis-wrap">
+    <div id="canvas"></div>
+    <div class="stats">
+      <div class="stat"><span class="stat-label">المقارنات</span><span class="stat-val" id="comps">0</span></div>
+      <div class="stat"><span class="stat-label">التبادلات</span><span class="stat-val" id="swaps">0</span></div>
+      <div class="stat"><span class="stat-label">الوقت</span><span class="stat-val" id="elapsed">0ms</span></div>
+    </div>
+    <div class="legend">
+      <div class="leg-item"><div class="leg-dot" style="background:#2a2a42"></div>عادي</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#ff4081"></div>مقارنة</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#00e5ff"></div>تبادل</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#69ff47"></div>مرتب</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#ffd740"></div>محور</div>
+    </div>
+    <div class="status" id="status">اضغط "ابدأ" لبدء الخوارزمية</div>
+  </div>
+
+  <div class="pseudo-wrap">
+    <div class="pseudo-title">// الكود الزائف</div>
+    <pre class="pseudo" id="pseudo"></pre>
+  </div>
+</div>
+
+<script>
+const ALGOS = {
+  bubble: {
+    name:'Bubble Sort', time:'O(n²)', space:'O(1)',
+    desc:'يقارن كل عنصرين متجاورين ويبدلهم لو كانوا في الترتيب الغلط، يكرر ده لحد ما القائمة تتترتب.',
+    pseudo:`<span class="kw">function</span> <span class="fn">bubbleSort</span>(arr):
+  n = arr.length
+  <span class="kw">for</span> i <span class="kw">from</span> <span class="num">0</span> <span class="kw">to</span> n-1:
+    <span class="kw">for</span> j <span class="kw">from</span> <span class="num">0</span> <span class="kw">to</span> n-i-2:
+      <span class="kw">if</span> arr[j] > arr[j+<span class="num">1</span>]:   <span class="cm">// مقارنة</span>
+        swap(arr[j], arr[j+<span class="num">1</span>]) <span class="cm">// تبادل</span>
+  <span class="kw">return</span> arr`,
+    run(arr, ops) {
+      const n = arr.length;
+      for (let i = 0; i < n-1; i++) {
+        for (let j = 0; j < n-i-1; j++) {
+          ops.push({t:'cmp', idx:[j,j+1]});
+          if (arr[j] > arr[j+1]) {
+            ops.push({t:'swp', idx:[j,j+1]});
+            [arr[j],arr[j+1]]=[arr[j+1],arr[j]];
+          }
+        }
+        ops.push({t:'srt', i:n-1-i});
+      }
+      ops.push({t:'srt', i:0});
+    }
+  },
+  selection: {
+    name:'Selection Sort', time:'O(n²)', space:'O(1)',
+    desc:'بيلاقي أصغر عنصر في كل مرة وبيحطه في مكانه الصح في أول القائمة.',
+    pseudo:`<span class="kw">function</span> <span class="fn">selectionSort</span>(arr):
+  n = arr.length
+  <span class="kw">for</span> i <span class="kw">from</span> <span class="num">0</span> <span class="kw">to</span> n-<span class="num">1</span>:
+    minIdx = i          <span class="cm">// افترض i هو الأصغر</span>
+    <span class="kw">for</span> j <span class="kw">from</span> i+<span class="num">1</span> <span class="kw">to</span> n:
+      <span class="kw">if</span> arr[j] < arr[minIdx]:
+        minIdx = j      <span class="cm">// لقينا أصغر</span>
+    swap(arr[i], arr[minIdx])
+  <span class="kw">return</span> arr`,
+    run(arr, ops) {
+      const n = arr.length;
+      for (let i = 0; i < n-1; i++) {
+        let min = i;
+        ops.push({t:'pvt', i});
+        for (let j = i+1; j < n; j++) {
+          ops.push({t:'cmp', idx:[min,j]});
+          if (arr[j] < arr[min]) min = j;
+        }
+        if (min !== i) { ops.push({t:'swp', idx:[i,min]}); [arr[i],arr[min]]=[arr[min],arr[i]]; }
+        ops.push({t:'srt', i});
+      }
+      ops.push({t:'srt', i:n-1});
+    }
+  },
+  insertion: {
+    name:'Insertion Sort', time:'O(n²)', space:'O(1)',
+    desc:'يبني القائمة المرتبة عنصر عنصر، بيأخد كل عنصر ويدرجه في مكانه الصح.',
+    pseudo:`<span class="kw">function</span> <span class="fn">insertionSort</span>(arr):
+  <span class="kw">for</span> i <span class="kw">from</span> <span class="num">1</span> <span class="kw">to</span> n:
+    key = arr[i]        <span class="cm">// العنصر الحالي</span>
+    j = i - <span class="num">1</span>
+    <span class="kw">while</span> j >= <span class="num">0</span> <span class="kw">and</span> arr[j] > key:
+      arr[j+<span class="num">1</span>] = arr[j] <span class="cm">// حرّك للأمام</span>
+      j--
+    arr[j+<span class="num">1</span>] = key     <span class="cm">// ضع في مكانه</span>
+  <span class="kw">return</span> arr`,
+    run(arr, ops) {
+      const n = arr.length;
+      ops.push({t:'srt', i:0});
+      for (let i = 1; i < n; i++) {
+        let key = arr[i], j = i-1;
+        ops.push({t:'pvt', i});
+        while (j >= 0 && arr[j] > key) {
+          ops.push({t:'cmp', idx:[j,j+1]});
+          ops.push({t:'swp', idx:[j,j+1]});
+          arr[j+1] = arr[j]; j--;
+        }
+        arr[j+1] = key;
+        ops.push({t:'srt', i});
+      }
+    }
+  },
+  merge: {
+    name:'Merge Sort', time:'O(n log n)', space:'O(n)',
+    desc:'يقسم القائمة لنصين، يرتب كل نص لوحده بشكل تكراري، ثم يدمجهم في قائمة مرتبة.',
+    pseudo:`<span class="kw">function</span> <span class="fn">mergeSort</span>(arr, l, r):
+  <span class="kw">if</span> l >= r: <span class="kw">return</span>
+  mid = (l + r) / <span class="num">2</span>
+  mergeSort(arr, l, mid)    <span class="cm">// رتب النصف الأول</span>
+  mergeSort(arr, mid+<span class="num">1</span>, r) <span class="cm">// رتب النصف التاني</span>
+  merge(arr, l, mid, r)     <span class="cm">// ادمجهم</span>`,
+    run(arr, ops) {
+      function ms(l, r) {
+        if (l >= r) return;
+        const mid = Math.floor((l+r)/2);
+        ms(l, mid); ms(mid+1, r);
+        const L = arr.slice(l, mid+1), R = arr.slice(mid+1, r+1);
+        let i=0, j=0, k=l;
+        while (i<L.length && j<R.length) {
+          ops.push({t:'cmp', idx:[l+i, mid+1+j]});
+          if (L[i]<=R[j]) arr[k++]=L[i++]; else arr[k++]=R[j++];
+          ops.push({t:'swp', idx:[k-1,k-1]});
+        }
+        while (i<L.length) arr[k++]=L[i++];
+        while (j<R.length) arr[k++]=R[j++];
+        for (let x=l; x<=r; x++) ops.push({t:'srt', i:x});
+      }
+      ms(0, arr.length-1);
+    }
+  },
+  quick: {
+    name:'Quick Sort', time:'O(n log n)', space:'O(log n)',
+    desc:'بيختار عنصر محور (pivot) وبيقسم القائمة لعناصر أكبر وأصغر منه، ويكرر ده على كل جزء.',
+    pseudo:`<span class="kw">function</span> <span class="fn">quickSort</span>(arr, low, high):
+  <span class="kw">if</span> low < high:
+    p = partition(arr, low, high)
+    quickSort(arr, low, p-<span class="num">1</span>)
+    quickSort(arr, p+<span class="num">1</span>, high)
+
+<span class="kw">function</span> <span class="fn">partition</span>(arr, low, high):
+  pivot = arr[high]     <span class="cm">// اختر المحور</span>
+  i = low - <span class="num">1</span>
+  <span class="kw">for</span> j <span class="kw">from</span> low <span class="kw">to</span> high-<span class="num">1</span>:
+    <span class="kw">if</span> arr[j] <= pivot:
+      i++; swap(arr[i], arr[j])
+  swap(arr[i+<span class="num">1</span>], arr[high])
+  <span class="kw">return</span> i+<span class="num">1</span>`,
+    run(arr, ops) {
+      function qs(lo, hi) {
+        if (lo >= hi) { if(lo===hi) ops.push({t:'srt',i:lo}); return; }
+        ops.push({t:'pvt', i:hi});
+        const pivot = arr[hi]; let i = lo-1;
+        for (let j=lo; j<hi; j++) {
+          ops.push({t:'cmp', idx:[j,hi]});
+          if (arr[j]<=pivot) { i++; ops.push({t:'swp',idx:[i,j]}); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+        }
+        ops.push({t:'swp',idx:[i+1,hi]}); [arr[i+1],arr[hi]]=[arr[hi],arr[i+1]];
+        ops.push({t:'srt',i:i+1});
+        qs(lo, i); qs(i+2, hi);
+      }
+      qs(0, arr.length-1);
+    }
+  }
+};
+
+let cur='bubble', arr=[], bars=[], running=false, timer=null;
+
+const canvas=document.getElementById('canvas');
+const sortBtn=document.getElementById('sortBtn');
+const resetBtn=document.getElementById('resetBtn');
+const sizeS=document.getElementById('sizeS');
+const speedS=document.getElementById('speedS');
+const compsEl=document.getElementById('comps');
+const swapsEl=document.getElementById('swaps');
+const elapsedEl=document.getElementById('elapsed');
+const statusEl=document.getElementById('status');
+
+function genArr() {
+  const n=parseInt(sizeS.value);
+  arr=Array.from({length:n},()=>Math.floor(Math.random()*88)+12);
+  renderBars(); resetStats();
+  statusEl.textContent='اضغط "ابدأ" لبدء الخوارزمية';
+  statusEl.className='status';
+}
+
+function renderBars() {
+  canvas.innerHTML=''; bars=[];
+  const mx=Math.max(...arr);
+  arr.forEach(v=>{
+    const b=document.createElement('div');
+    b.className='bar';
+    b.style.height=`${(v/mx)*100}%`;
+    canvas.appendChild(b); bars.push(b);
+  });
+}
+
+function resetStats() { compsEl.textContent='0'; swapsEl.textContent='0'; elapsedEl.textContent='0ms'; }
+
+function getDelay() { return Math.max(4, 200-parseInt(speedS.value)*18); }
+
+function setAlgo(name) {
+  cur=name;
+  const a=ALGOS[name];
+  document.getElementById('aName').textContent=a.name;
+  document.getElementById('aDesc').textContent=a.desc;
+  document.getElementById('bTime').textContent=a.time;
+  document.getElementById('bSpace').textContent=a.space;
+  document.getElementById('pseudo').innerHTML=a.pseudo;
+  document.querySelectorAll('.algo-tab').forEach(t=>t.classList.toggle('active',t.dataset.algo===name));
+}
+
+function startSort() {
+  if(running) return;
+  running=true; sortBtn.disabled=true;
+  statusEl.className='status active';
+  statusEl.textContent=`جارٍ تنفيذ ${ALGOS[cur].name}...`;
+  const a=[...arr], ops=[];
+  ALGOS[cur].run(a, ops);
+  let comps=0, swps=0, sortedSet=new Set();
+  const t0=Date.now();
+  function play(i) {
+    if(i>=ops.length) {
+      bars.forEach(b=>b.className='bar sorted');
+      running=false; sortBtn.disabled=false;
+      statusEl.className='status done';
+      statusEl.textContent=`✓ تم الترتيب! ${comps} مقارنة، ${swps} تبادل`;
+      elapsedEl.textContent=`${Date.now()-t0}ms`;
+      return;
+    }
+    const op=ops[i];
+    bars.forEach((b,idx)=>{ b.className=sortedSet.has(idx)?'bar sorted':'bar'; });
+    if(op.t==='cmp') {
+      comps++; compsEl.textContent=comps;
+      op.idx.forEach(x=>{ if(bars[x]) bars[x].className='bar comparing'; });
+    } else if(op.t==='swp') {
+      swps++; swapsEl.textContent=swps;
+      op.idx.forEach(x=>{ if(bars[x]) bars[x].className='bar swapping'; });
+      const [a2,b2]=op.idx;
+      if(a2!==b2 && bars[a2] && bars[b2]) { const h=bars[a2].style.height; bars[a2].style.height=bars[b2].style.height; bars[b2].style.height=h; }
+      elapsedEl.textContent=`${Date.now()-t0}ms`;
+    } else if(op.t==='srt') {
+      sortedSet.add(op.i); if(bars[op.i]) bars[op.i].className='bar sorted';
+    } else if(op.t==='pvt') {
+      if(bars[op.i]) bars[op.i].className='bar pivot';
+    }
+    timer=setTimeout(()=>play(i+1), getDelay());
+  }
+  play(0);
+}
+
+sortBtn.addEventListener('click', startSort);
+resetBtn.addEventListener('click', ()=>{ if(timer) clearTimeout(timer); running=false; sortBtn.disabled=false; genArr(); });
+sizeS.addEventListener('input', ()=>{ if(!running) genArr(); });
+document.querySelectorAll('.algo-tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{ if(running) return; setAlgo(tab.dataset.algo); genArr(); });
+});
+
+setAlgo('bubble');
+genArr();
+</script>
+</body>
+</html>
